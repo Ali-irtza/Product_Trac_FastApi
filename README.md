@@ -1,49 +1,76 @@
-FastAPI Product Management System (Telusko Integration)
-This project is a Full-Stack application featuring a FastAPI backend integrated with a React frontend and a PostgreSQL database. I developed the backend logic and database integration while following the Telusko FastAPI curriculum.
+# Product Trac
 
-🚀 Features
-Full CRUD Functionality: Create, Read, Update, and Delete products seamlessly.
+A product-management application with a React interface, FastAPI backend and PostgreSQL persistence. Add, edit, search, sort and delete sample products through the existing frontend.
 
-Relational Database: Persistent storage using PostgreSQL with SQLAlchemy ORM.
+![Checks](https://github.com/Ali-irtza/Product_Trac_FastApi/actions/workflows/ci.yml/badge.svg)
 
-Secure Architecture: Implementation of Environment Variables (.env) to protect database credentials.
+## Local setup
 
-CORS Enabled: Configured middleware to allow secure communication with the React frontend.
+Use Python 3.12 and Node.js 22. Create a local PostgreSQL database or use a hosted instance.
 
-Automatic API Docs: Interactive documentation via FastAPI's built-in Swagger UI.
+```bash
+git clone https://github.com/Ali-irtza/Product_Trac_FastApi.git
+cd Product_Trac_FastApi
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-🛠️ Tech Stack
-Backend: Python, FastAPI, Uvicorn
+Copy `.env.example` to `.env`. Set `DATABASE_URL` to the runtime PostgreSQL URL. For Neon, use a pooled host for normal API requests and retain TLS settings from the connection string. For schema setup, set `DATABASE_URL_UNPOOLED` to a direct owner connection.
 
-Database: PostgreSQL, SQLAlchemy
-
-Frontend: React (provided by Telusko)
-
-Security: Python-dotenv, URL percent encoding for special characters
-
-⚙️ Setup & Installation
-1. Clone the repository
-Bash
-
-git clone <your-repository-link>
-cd <your-project-folder>
-2. Set up the Python Environment
-Bash
-
-# Create and activate virtual environment
-python -m venv Project_FastApi
-.\Project_FastApi\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-3. Database Configuration
-Create a .env file in the root directory and add your PostgreSQL credentials:
-
-Plaintext
-
-DB_PASSWORD=your_actual_password
-4. Run the Application
-Bash
-
+```bash
+python init_db.py --seed
 uvicorn main:app --reload
-The server will start at http://127.0.0.1:8000. You can access the interactive API docs at http://127.0.0.1:8000/docs.
+```
+
+Initialization creates missing tables and adds three demo products only when the table is empty. It does not overwrite existing records. Existing schemas require an explicit migration; `create_all` does not upgrade existing tables.
+
+In a second terminal:
+
+```bash
+cd frontend
+npm ci
+npm start
+```
+
+The UI uses `http://localhost:8000` by default. Copy `frontend/.env.example` to `frontend/.env` to change `REACT_APP_API_URL`. This is a public build-time setting; never put database credentials in React variables.
+
+## Deployment
+
+[Render deployment instructions](docs/DEPLOYMENT.md) and `render.yaml` configure a Python API and React static site. PostgreSQL is hosted separately on Neon. The database has been created and seeded; application deployment status is recorded in the deployment notes.
+
+The API reads `DATABASE_URL` and `CORS_ORIGINS` from server environment variables. Set the frontend's `REACT_APP_API_URL` to the deployed API origin, rebuild the frontend, and allow its exact origin in the backend's CORS configuration. No credentials are stored in this repository.
+
+## API
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | `/products` | List products |
+| GET | `/products/{id}` | Fetch one product |
+| POST | `/products` | Create; duplicate IDs return 409 |
+| PUT | `/products/{id}` | Update; IDs must match |
+| DELETE | `/products/{id}` | Delete an existing product |
+| GET | `/health` | Process health |
+| GET | `/ready` | Database/table readiness |
+| GET | `/docs` | Interactive OpenAPI documentation |
+
+Missing products return 404. Blank names/descriptions, negative prices/quantities and invalid IDs are rejected. Prices retain the original floating-point representation; this is not a billing system.
+
+## Validation
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+cd frontend
+npm ci
+npm run build
+```
+
+Tests exercise CRUD across requests, duplicate handling, validation, CORS and repeatable initialization using an isolated SQLite database. The initial schema is also checked on an isolated Neon PostgreSQL branch before applying it to the fresh demo database. SQLite tests do not replace the live hosted-app checks.
+
+## Scope and attribution
+
+Public portfolio demo: changes are shared between visitors. Use synthetic products only. The app has no user authentication or authorization and is not intended to hold private inventory. Free hosting can sleep when idle, so the first API request may be slow.
+
+Built by Ali Irtza while following the Telusko FastAPI curriculum; the original React frontend is attributed to Telusko. Deployment changes preserve the application's existing interface and product workflow.

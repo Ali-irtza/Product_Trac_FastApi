@@ -4,7 +4,8 @@ import "./App.css";
 import TaglineSection from "./TaglineSection";
 
 const api = axios.create({
-  baseURL: "http://localhost:8000",
+  baseURL: (process.env.REACT_APP_API_URL || "http://localhost:8000").replace(/\/$/, ""),
+  timeout: 90000,
 });
 
 function App() {
@@ -47,11 +48,11 @@ function App() {
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/products/");
+      const res = await api.get("/products");
       setProducts(res.data);
       setError("");
     } catch (err) {
-      setError("Failed to fetch products");
+      setError("Could not load products. The free demo server may be waking up; please retry shortly.");
     }
     setLoading(false);
   };
@@ -61,11 +62,11 @@ function App() {
     const run = async () => {
       setLoading(true);
       try {
-        const res = await api.get("/products/");
+        const res = await api.get("/products");
         setProducts(res.data);
         setError("");
       } catch (err) {
-        setError("Failed to fetch products");
+        setError("Could not load products. The free demo server may be waking up; please retry shortly.");
       }
       setLoading(false);
     };
@@ -84,7 +85,7 @@ function App() {
 
   // Derived list with filter and sorting
   const filteredProducts = useMemo(() => {
-    let filtered = products;
+    let filtered = [...products];
     
     // Apply filter
     const q = filter.trim().toLowerCase();
@@ -144,7 +145,7 @@ function App() {
         });
         setMessage("Product updated successfully");
       } else {
-        await api.post("/products/", {
+        await api.post("/products", {
           ...form,
           id: Number(form.id),
           price: Number(form.price),
@@ -155,7 +156,8 @@ function App() {
       resetForm();
       fetchProducts();
     } catch (err) {
-      setError(err.response?.data?.detail || "Operation failed");
+      const detail = err.response?.data?.detail;
+      setError(typeof detail === "string" ? detail : "Check the product fields and try again.");
     }
     setLoading(false);
   };
@@ -209,6 +211,7 @@ function App() {
       </header>
 
       <div className="container">
+        <p>Public portfolio demo. Changes are shared between visitors; use sample products only.</p>
         <div className="stats">
           <div className="chip">Total: {products.length}</div>
           <div className="search">
@@ -226,6 +229,8 @@ function App() {
             <h2>{editId ? "Edit Product" : "Add Product"}</h2>
             <form onSubmit={handleSubmit} className="product-form">
               <input
+                min="1"
+                step="1"
                 type="number"
                 name="id"
                 placeholder="ID"
@@ -252,6 +257,7 @@ function App() {
               />
               <input
                 type="number"
+                min="0"
                 name="price"
                 placeholder="Price"
                 value={form.price}
@@ -261,6 +267,8 @@ function App() {
               />
               <input
                 type="number"
+                min="0"
+                step="1"
                 name="quantity"
                 placeholder="Quantity"
                 value={form.quantity}

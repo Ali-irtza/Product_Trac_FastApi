@@ -13,3 +13,9 @@ frontend/node_modules/
 
 # Database
 *.db
+.venv/
+.env.*
+!.env.example
+!frontend/.env.example
+.pytest_cache/
+frontend/build/

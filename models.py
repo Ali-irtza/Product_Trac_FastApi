@@ -1,15 +1,10 @@
-from pydantic import BaseModel  
-class Product(BaseModel):
-    id:int 
-    name:str
-    price:float
-    quantity:int
-    description:str
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
-    ''' def __init__(self, id: int, name: str, price: float, quantity: int, description: str):
-        self.id = id
-        self.name = name
-        self.price = price
-        self.quantity = quantity
-        self.description = description 
-'''
+
+class Product(BaseModel):
+    model_config = ConfigDict(from_attributes=True, str_strip_whitespace=True)
+    id: int = Field(gt=0, le=2_147_483_647)
+    name: str = Field(min_length=1, max_length=200)
+    price: FiniteFloat = Field(ge=0)
+    quantity: int = Field(ge=0, le=2_147_483_647)
+    description: str = Field(min_length=1, max_length=2000)
