@@ -4,6 +4,8 @@ A product-management application with a React interface, FastAPI backend and Pos
 
 ![Checks](https://github.com/Ali-irtza/Product_Trac_FastApi/actions/workflows/ci.yml/badge.svg)
 
+**[Live demo](https://product-trac-ali-irtzas-projects.vercel.app)** · [API docs](https://product-trac-api-ali-irtzas-projects.vercel.app/docs)
+
 ## Local setup
 
 Use Python 3.12 and Node.js 22. Create a local PostgreSQL database or use a hosted instance.
@@ -38,7 +40,7 @@ The UI uses `http://localhost:8000` by default. Copy `frontend/.env.example` to 
 
 ## Deployment
 
-[Render deployment instructions](docs/DEPLOYMENT.md) and `render.yaml` configure a Python API and React static site. PostgreSQL is hosted separately on Neon. The database has been created and seeded; application deployment status is recorded in the deployment notes.
+The React frontend and FastAPI backend are deployed as separate Vercel Hobby projects with PostgreSQL on Neon Free. See [deployment instructions](docs/DEPLOYMENT.md). Both plans stop or restrict service at their free limits; no paid upgrades, paid add-ons or custom domains are required. `render.yaml` is an optional configuration for Render; no Render services were created.
 
 The API reads `DATABASE_URL` and `CORS_ORIGINS` from server environment variables. Set the frontend's `REACT_APP_API_URL` to the deployed API origin, rebuild the frontend, and allow its exact origin in the backend's CORS configuration. No credentials are stored in this repository.
 
