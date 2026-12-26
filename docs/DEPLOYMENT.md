@@ -7,7 +7,10 @@
 - Three synthetic products seeded; no old local database records were recovered or migrated.
 - Runtime role has read/write access to the product schema without database-owner privileges.
 - Local API tests and production React build pass.
-- Render frontend/backend deployment: pending access through the connected deployment tools.
+- GitHub Actions: API tests and frontend build passed for commit `eea2789`.
+- Render deployment attempted on December 26, 2026 in Ali's workspace using the Free web-service plan. Render returned HTTP 402: payment information is required.
+- No Render services were created. The app is not live; hosted CRUD and browser checks remain pending.
+- To unblock deployment, the account owner must add payment information at https://dashboard.render.com/billing. This is an account requirement even though the requested API compute plan is Free. No paid compute upgrade has been requested.
 
 ## Render API
 
